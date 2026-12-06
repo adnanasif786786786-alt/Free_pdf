@@ -1,0 +1,34 @@
+[project]
+name = "free-pdf-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers -m 'not slow'"
+markers = ["slow: full tool × fixture matrix (run with: pytest -m slow)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ARG", "SIM", "RUF"]
+# S101: assert is fine in tests and for type narrowing.
+# E501: long lines are left to `ruff format`, which couldn't run in the build environment.
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/registry/tools.py" = ["E501"]  # one tool per entry reads better on long lines
+"app/registry/i18n_ur.py" = ["RUF001", "E501"]  # Urdu uses the Arabic full stop "۔"
+"tests/**" = ["S603", "S108", "ARG001", "ARG002", "ARG005", "RUF001"]  # stubs implement protocols; Urdu text
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["reportlab.*", "openpyxl.*", "docx.*", "pptx.*", "pdf2docx.*", "ocrmypdf.*", "fitz.*", "pymupdf.*", "rq.*", "pikepdf.*", "img2pdf.*", "pillow_heif.*"]
+ignore_missing_imports = true

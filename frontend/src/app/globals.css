@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Dark mode follows the system by default; Phase 2 adds a toggle that sets
+   data-theme="light" | "dark" on <html> to override it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---- Design tokens (light) ---------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --fp-bg: #f7f8f6;
+  --fp-surface: #ffffff;
+  --fp-surface-muted: #eef1ed;
+  --fp-border: #d9dfd8;
+  --fp-text: #14201c;
+  --fp-text-muted: #4d5b55; /* 7.0:1 on --fp-bg */
+  --fp-primary: #0e7c6b; /* 5.1:1 with white text */
+  --fp-primary-strong: #0a5f52;
+  --fp-on-primary: #ffffff;
+  --fp-accent: #f2a541;
+  --fp-danger: #b42318;
+  --fp-focus: #1f6feb;
+
+  --fp-radius-sm: 0.5rem;
+  --fp-radius-md: 0.875rem;
+  --fp-radius-lg: 1.25rem;
+  --fp-shadow-card: 0 1px 2px rgb(20 32 28 / 0.06), 0 4px 16px rgb(20 32 28 / 0.06);
+  --fp-touch: 2.75rem; /* 44px minimum touch target */
+}
+
+/* ---- Design tokens (dark) ----------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fp-bg: #0f1513;
+    --fp-surface: #17201d;
+    --fp-surface-muted: #1f2a26;
+    --fp-border: #2c3a35;
+    --fp-text: #e8efec;
+    --fp-text-muted: #a7b5af;
+    --fp-primary: #3cc4a8;
+    --fp-primary-strong: #63d6bd;
+    --fp-on-primary: #08201b;
+    --fp-accent: #f5b961;
+    --fp-danger: #f97066;
+    --fp-focus: #79b8ff;
+    --fp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fp-bg: #0f1513;
+  --fp-surface: #17201d;
+  --fp-surface-muted: #1f2a26;
+  --fp-border: #2c3a35;
+  --fp-text: #e8efec;
+  --fp-text-muted: #a7b5af;
+  --fp-primary: #3cc4a8;
+  --fp-primary-strong: #63d6bd;
+  --fp-on-primary: #08201b;
+  --fp-accent: #f5b961;
+  --fp-danger: #f97066;
+  --fp-focus: #79b8ff;
+  --fp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Expose tokens to Tailwind utilities: bg-surface, text-muted, rounded-card ... */
+@theme inline {
+  --color-bg: var(--fp-bg);
+  --color-surface: var(--fp-surface);
+  --color-surface-muted: var(--fp-surface-muted);
+  --color-border: var(--fp-border);
+  --color-text: var(--fp-text);
+  --color-muted: var(--fp-text-muted);
+  --color-primary: var(--fp-primary);
+  --color-primary-strong: var(--fp-primary-strong);
+  --color-on-primary: var(--fp-on-primary);
+  --color-accent: var(--fp-accent);
+  --color-danger: var(--fp-danger);
+  --radius-card: var(--fp-radius-md);
+  --radius-panel: var(--fp-radius-lg);
+  --shadow-card: var(--fp-shadow-card);
+  --spacing-touch: var(--fp-touch);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---- Motion (disabled by the reduced-motion rule below) ---------------- */
+@keyframes fp-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.fp-rise {
+  animation: fp-rise 240ms ease-out both;
+}
+
+/* Bottom sheet: anchored to the bottom edge, slides up (no motion if reduced). */
+dialog.fp-sheet[open] {
+  position: fixed;
+  inset: auto 0 0 0;
+  animation: fp-sheet-up 220ms ease-out;
+}
+@keyframes fp-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--fp-bg);
+  color: var(--fp-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--fp-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Urdu (right-to-left) ------------------------------------------------ */
+/* Self-hosted (public/fonts, copied at install by scripts/copy-fonts.mjs). If the
+   file is missing, the system's Arabic-script fonts are used instead. */
+@font-face {
+  font-family: "FP Urdu";
+  src: local("Noto Nastaliq Urdu"), local("NotoNastaliqUrdu-Regular"),
+    url("/fonts/noto-nastaliq-urdu-400.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 700;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:lang(ur) {
+  font-family: "FP Urdu", "Noto Naskh Arabic", "Noto Sans Arabic", var(--font-sans);
+}
+
+/* Nastaliq is tall: give lines room so marks above and below aren't clipped. */
+:lang(ur) :is(h1, h2, h3, p, a, button, label, li, span, dd, dt, figcaption, summary) {
+  line-height: 1.9;
+}
+
+/* Latin-only bits (file names, numbers, "PDF") inside Urdu text keep their own direction. */
+:lang(ur) bdi,
+:lang(ur) [dir="ltr"] {
+  unicode-bidi: isolate;
+}

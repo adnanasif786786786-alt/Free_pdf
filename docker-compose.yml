@@ -1,0 +1,79 @@
+# Local/production stack: web (Next.js), api (FastAPI), worker (RQ), redis.
+# Usage: cp .env.example .env && docker compose up --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    mem_limit: 2g
+    cpus: 2
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 512
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TEMP_ROOT: /data/jobs
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - jobs:/data/jobs
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    # Heavy jobs (OCR, LibreOffice, Chromium). Scale with: docker compose up --scale worker=3
+    mem_limit: 4g
+    cpus: 2
+    shm_size: 1g  # Chromium needs shared memory
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 512
+    command: ["python", "-m", "app.workers.worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TEMP_ROOT: /data/jobs
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - jobs:/data/jobs
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    mem_limit: 512m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 512
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  jobs:

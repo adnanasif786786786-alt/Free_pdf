@@ -1,0 +1,28 @@
+{
+  "_comment": "Shared by backend (app/services/page_ranges.py) and frontend (src/lib/page-ranges.ts). Pages are 1-based in specs, 0-based in results.",
+  "valid": [
+    { "spec": "", "count": 3, "pages": [0, 1, 2] },
+    { "spec": "all", "count": 3, "pages": [0, 1, 2] },
+    { "spec": " ALL ", "count": 2, "pages": [0, 1] },
+    { "spec": "1", "count": 5, "pages": [0] },
+    { "spec": "1-3", "count": 5, "pages": [0, 1, 2] },
+    { "spec": "1-3,5", "count": 5, "pages": [0, 1, 2, 4] },
+    { "spec": "8-", "count": 10, "pages": [7, 8, 9] },
+    { "spec": "-2", "count": 10, "pages": [0, 1] },
+    { "spec": "1 - 3 , 5 , 8 -", "count": 9, "pages": [0, 1, 2, 4, 7, 8] },
+    { "spec": "5,1-2", "count": 5, "pages": [4, 0, 1] },
+    { "spec": "2,2,1-3", "count": 3, "pages": [1, 0, 2] },
+    { "spec": "3-3", "count": 3, "pages": [2] }
+  ],
+  "invalid": [
+    { "spec": "0", "count": 3 },
+    { "spec": "4", "count": 3 },
+    { "spec": "2-5", "count": 3 },
+    { "spec": "3-1", "count": 3 },
+    { "spec": "a", "count": 3 },
+    { "spec": "1,,2", "count": 3 },
+    { "spec": "-", "count": 3 },
+    { "spec": "1-2-3", "count": 3 },
+    { "spec": "1.5", "count": 3 }
+  ]
+}
